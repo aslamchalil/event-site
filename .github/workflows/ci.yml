@@ -57,3 +57,30 @@ jobs:
 
       - name: Run tests # Failure here turns the pipeline red
         run: pytest -v
+
+  build-and-push:
+        needs: flask-test
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+            # Built-in token: no password to store
+            - name: Login to GHCR
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Build and push Docker image
+              uses: docker/build-push-action@v5
+              with:
+                  context: .
+                  push: true
+                  # Tag the image with the GitHub repository name and the latest tag
+                  # Image names must be lowercase.
+                  tags: ghcr.io/aslamchalil/first-devops-demo:${{ github.sha }}
