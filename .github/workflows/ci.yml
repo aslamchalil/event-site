@@ -83,4 +83,4 @@ jobs:
                   push: true
                   # Tag the image with the GitHub repository name and the latest tag
                   # Image names must be lowercase.
-                  tags: ghcr.io/aslamchalil/first-devops-demo:${{ github.sha }}
+                  tags: ghcr.io/aslamchalil/event-site:${{ github.sha }}
